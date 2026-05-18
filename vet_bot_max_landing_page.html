@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VET-BOT MAX — Całodobowy Asystent AI dla Kliniki Weterynaryjnej</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables & Design System */
+        :root {
+            --color-navy: #1B2A4A;
+            --color-teal: #0D7377;
+            --color-teal-light: #E6F4F4;
+            --color-teal-hover: #0A5A5D;
+            --color-white: #FFFFFF;
+            --color-bg-light: #F8FAFC;
+            --color-text-dark: #2C3E50;
+            --color-text-muted: #64748B;
+            
+            /* Status Colors */
+            --status-urgent: #EF4444;
+            --status-visit: #F59E0B;
+            --status-observe: #10B981;
+            
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 25px -5px rgba(27, 42, 74, 0.1);
+            --shadow-lg: 0 20px 40px -15px rgba(27, 42, 74, 0.15);
+            
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Reset & Global Styles */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--color-text-dark);
+            background-color: var(--color-white);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Typography Helper Classes */
+        h1, h2, h3, h4 {
+            color: var(--color-navy);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        p {
+            color: var(--color-text-muted);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        @media (max-width: 768px) {
+            .section-padding {
+                padding: 60px 0;
+            }
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px auto;
+        }
+
+        .section-header h2 {
+            font-size: 2.25rem;
+            margin-bottom: 16px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--color-teal);
+            color: var(--color-white);
+            box-shadow: 0 4px 14px rgba(13, 115, 119, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-teal-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 115, 119, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--color-navy);
+            border: 2px solid var(--color-navy);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--color-navy);
+            color: var(--color-white);
+        }
+
+        /* Header Navigation */
+        header {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--color-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--color-teal);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #F4F9F9 0%, #E6F4F4 100%);
+            padding: 160px 0 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            margin-bottom: 40px;
+            line-height: 1.7;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-actions {
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        .hero-image {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            animation: fadeInRight 1s ease;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--radius-md);
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(13, 115, 119, 0.1);
+            color: var(--color-teal);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            border: 1px solid rgba(13, 115, 119, 0.2);
+        }
+
+        @media (max-width: 992px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            .hero-image {
+                margin-top: 40px;
+                display: none; /* Hide standard image placeholder on mobile to focus on chatbot mockup later */
+            }
+        }
+
+        /* Problem Section */
+        .problem-section {
+            background-color: var(--color-white);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .problem-card {
+            background-color: var(--color-bg-light);
+            border-radius: var(--radius-md);
+            padding: 40px 32px;
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            background-color: var(--color-white);
+            border-color: rgba(13, 115, 119, 0.1);
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background-color: #E2E8F0;
+            transition: var(--transition);
+        }
+
+        .problem-card:hover::before {
+            background-color: var(--color-teal);
+        }
+
+        .problem-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-white);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            font-size: 1.75rem;
+        }
+
+        .problem-card:hover .problem-icon-wrapper {
+            background-color: var(--color-teal-light);
+        }
+
+        .problem-stat {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--color-navy);
+            margin-bottom: 8px;
+            opacity: 0.15;
+            position: absolute;
+            top: 24px;
+            right: 32px;
+            transition: var(--transition);
+        }
+
+        .problem-card:hover .problem-stat {
+            opacity: 0.3;
+            color: var(--color-teal);
+        }
+
+        .problem-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        /* Solution Section with Animated Chatbot */
+        .solution-section {
+            background-color: var(--color-bg-light);
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        @media (max-width: 992px) {
+            .solution-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+
+        .solution-text h2 {
+            font-size: 2.25rem;
+            margin-bottom: 24px;
+        }
+
+        .solution-text p {
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+        }
+
+        .solution-benefit-list {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .solution-benefit-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .solution-benefit-list li::before {
+            content: '✓';
+            color: var(--color-teal);
+            font-weight: 700;
+            background-color: var(--color-teal-light);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* Chatbot Mockup Window */
+        .mockup-wrapper {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .chat-mockup {
+            width: 100%;
+            max-width: 380px;
+            height: 520px;
+            background-color: var(--color-white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 8px solid var(--color-navy);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-header {
+            background-color: var(--color-navy);
+            color: var(--color-white);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: var(--color-teal);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .chat-info h4 {
+            color: var(--color-white);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .chat-info span {
+            font-size: 0.75rem;
+            color: var(--color-teal-light);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chat-info span::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #10B981;
+            border-radius: 50%;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            background-color: #F8FAFC;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .chat-msg.bot {
+            background-color: var(--color-white);
+            color: var(--color-text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chat-msg.user {
+            background-color: var(--color-teal);
+            color: var(--color-white);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        /* Triage System Badges */
+        .triage-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--color-white);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .triage-badge.pilne { background-color: var(--status-urgent); }
+        .triage-badge.wizyta { background-color: var(--status-visit); }
+        .triage-badge.obserwacja { background-color: var(--status-observe); }
+
+        .chat-input-area {
+            padding: 12px 16px;
+            background-color: var(--color-white);
+            border-top: 1px solid #E2E8F0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-input-placeholder {
+            flex: 1;
+            height: 36px;
+            background-color: var(--color-bg-light);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-send-btn {
+            width: 36px;
+            height: 36px;
+            background-color: var(--color-teal);
+            color: var(--color-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* Trigger Animation Classes via JS */
+        @keyframes msgReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-visible {
+            animation: msgReveal 0.4s forwards ease-out;
+        }
+
+        /* Features Section */
+        .features-section {
+            background-color: var(--color-white);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 32px;
+        }
+
+        .feature-card {
+            background-color: var(--color-white);
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius-md);
+            padding: 32px;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            border-color: var(--color-teal);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            font-size: 2.25rem;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        /* Security & Compliance Section */
+        .security-section {
+            background: linear-gradient(135deg, var(--color-navy) 0%, #111A2E 100%);
+            color: var(--color-white);
+        }
+
+        .security-section .section-header h2 {
+            color: var(--color-white);
+        }
+
+        .security-section .section-header p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-bottom: 48px;
+        }
+
+        .security-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 32px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .security-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--color-teal);
+        }
+
+        .security-card svg {
+            width: 48px;
+            height: 48px;
+            fill: none;
+            stroke: var(--color-teal);
+            stroke-width: 2;
+            margin-bottom: 20px;
+        }
+
+        .security-card h3 {
+            color: var(--color-white);
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .security-card p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+
+        .security-disclaimer {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--status-visit);
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .security-disclaimer p {
+            color: #FCE7F3;
+            color: var(--color-white);
+            font-weight: 500;
+        }
+
+        /* Testimonials Section */
+        .testimonials-section {
+            background-color: var(--color-bg-light);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .testimonial-card {
+            background-color: var(--color-white);
+            border-radius: var(--radius-md);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .testimonial-card::after {
+            content: '“';
+            position: absolute;
+            top: 20px;
+            right: 32px;
+            font-size: 4rem;
+            color: rgba(13, 115, 119, 0.1);
+            font-family: serif;
+            line-height: 1;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .author-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background-color: var(--color-teal-light);
+            color: var(--color-teal);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .author-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .author-info span {
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            display: block;
+        }
+
+        /* CTA Form Section */
+        .cta-section {
+            background-color: var(--color-white);
+        }
+
+        .cta-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: var(--color-bg-light);
+            padding: 48px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 576px) {
+            .cta-wrapper {
+                padding: 24px;
+            }
+        }
+
+        .cta-wrapper h2 {
+            text-align: center;
+            margin-bottom: 32px;
+            font-size: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-navy);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            font-family: inherit;
+            font-size: 1rem;
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius-sm);
+            background-color: var(--color-white);
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-teal);
+            box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.15);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-submit-btn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Cookie & AI Banner */
+        .cookie-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+            max-width: 500px;
+            background-color: var(--color-navy);
+            color: var(--color-white);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeInUp 0.5s ease-out;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (min-width: 768px) {
+            .cookie-banner {
+                left: auto;
+                right: 24px;
+                width: 420px;
+            }
+        }
+
+        .cookie-content p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .cookie-content .ai-notice {
+            color: var(--color-teal-light);
+            font-weight: 600;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .cookie-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .cookie-btn {
+            background-color: var(--color-teal);
+            color: var(--color-white);
+            border: none;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .cookie-btn:hover {
+            background-color: var(--color-teal-hover);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0F172A;
+            color: #94A3B8;
+            padding: 60px 0 30px 0;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h4 {
+            color: var(--color-white);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--color-teal);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .footer-bottom {
+                flex-direction: row;
+            }
+        }
+
+        .powered-by {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* CSS Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="container nav-container">
+            <a href="#" class="logo">VET-BOT <span>MAX</span> 🐾</a>
+            <a href="#contact" class="btn btn-outline" style="padding: 10px 20px; font-size: 0.9rem;">Zamów Demo</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <div class="ai-badge">
+                    <span>✨</span> System zgodny z przepisami AI Act
+                </div>
+                <h1>Twoja klinika weterynaryjna nigdy nie śpi 🐾</h1>
+                <p>VET-BOT MAX pomaga szybko ocenić stan pupila, odpowiada na kluczowe pytania opiekunów i umożliwia bezproblemową rezerwację wizyt automatycznie przez 24/7.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="triggerDemo()">Wypróbuj demo</button>
+                    <a href="#contact" class="btn btn-outline" style="margin-left: 12px;">Skontaktuj się</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <!-- Inline placeholder element acting as a structural accent balance -->
+                <svg viewBox="0 0 400 400" width="100%" height="100%" style="max-width:350px;">
+                    <circle cx="200" cy="200" r="180" fill="rgba(13, 115, 119, 0.05)" />
+                    <circle cx="200" cy="200" r="140" fill="rgba(13, 115, 119, 0.1)" />
+                    <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="72">🤖</text>
+                    <text x="50%" y="68%" dominant-baseline="middle" text-anchor="middle" font-size="36">🐾</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="section-padding problem-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Wyzwania nowoczesnych klinik</h2>
+                <p>Opieka nad zwierzętami to praca pełna wyzwań. Sprawdź, z jakimi problemami najczęściej mierzą się placówki weterynaryjne.</p>
+            </div>
+            
+            <div class="problem-grid">
+                <!-- Problem 1 -->
+                <div class="problem-card">
+                    <div class="problem-stat">01</div>
+                    <div class="problem-icon-wrapper">📞</div>
+                    <h3>Przeciążona recepcja i telefony</h3>
+                    <p>Dziesiątki powtarzających się pytań dziennie o godziny otwarcia, cennik czy przygotowanie do badań blokują linie telefoniczne dla nagłych przypadków.</p>
+                </div>
+                
+                <!-- Problem 2 -->
+                <div class="problem-card">
+                    <div class="problem-stat">02</div>
+                    <div class="problem-icon-wrapper">🌙</div>
+                    <h3>Brak wsparcia poza godzinami pracy</h3>
+                    <p>Zwierzęta chorują również w nocy i w święta. Brak natychmiastowych informacji o dyżurach zmusza właścicieli do gorączkowego szukania pomocy na własną rękę.</p>
+                </div>
+                
+                <!-- Problem 3 -->
+                <div class="problem-card">
+                    <div class="problem-stat">03</div>
+                    <div class="problem-icon-wrapper">😟</div>
+                    <h3>Stres właścicieli i niepewność</h3>
+                    <p>Opiekunowie bez wiedzy medycznej nie potrafią ocenić, czy dany objaw wymaga natychmiastowego przyjazdu, co generuje panikę lub opóźnia kluczową wizytę.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section with Animated Chatbot -->
+    <section class="section-padding solution-section" id="demo-target">
+        <div class="container solution-grid">
+            <div class="solution-text">
+                <h2>Inteligentne rozwiązanie dla Twojej recepcji</h2>
+                <p>VET-BOT MAX odciąża personel medyczny, działając jako pierwsza linia wsparcia. Dzięki zaawansowanym algorytmom analizuje zgłoszenia właścicieli i kieruje ich do odpowiednich działań.</p>
+                <ul class="solution-benefit-list">
+                    <li>Natychmiastowa segregacja zgłoszeń (Triage)</li>
+                    <li>Dostępność 24 godziny na dobę, 7 dni w tygodniu</li>
+                    <li>Zmniejszenie obciążenia personelu o nawet 40%</li>
+                    <li>Intuicyjny i przyjazny dla każdego interfejs</li>
+                </ul>
+                <button class="btn btn-primary" onclick="startChatSimulation()">Uruchom symulację czatu ponownie</button>
+            </div>
+            
+            <!-- Interactive Chatbot Mockup -->
+            <div class="mockup-wrapper">
+                <div class="chat-mockup">
+                    <div class="chat-header">
+                        <div class="chat-avatar">🤖</div>
+                        <div class="chat-info">
+                            <h4>VET-BOT MAX</h4>
+                            <span>Dostępny online</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-body" id="chatContainer">
+                        <!-- Messages will be injected here via JavaScript -->
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <div class="chat-input-placeholder">Wpisz wiadomość o stanie pupila...</div>
+                        <div class="chat-send-btn">➔</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section-padding features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Nowoczesne funkcje asystenta</h2>
+                <p>Zobacz pełen zakres możliwości, które usprawnią komunikację w Twojej placówce i dadzą poczucie bezpieczeństwa opiekunom.</p>
+            </div>
+            
+            <div class="features-grid">
+                <!-- Card 1 -->
+                <div class="feature-card">
+                    <span class="feature-icon">🐾</span>
+                    <h3>Triage objawów</h3>
+                    <p>Specjalistyczny moduł klasyfikacji dla psów, kotów oraz królików pozwala określić powagę sytuacji.</p>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="feature-card">
+                    <span class="feature-icon">📅</span>
+                    <h3>Wizyty online</h3>
+                    <p>Bezpośrednia integracja z kalendarzem medycznym umożliwia samodzielną rezerwację wolnych terminów.</p>
+                </div>
+                
+                <!-- Card 3 -->
+                <div class="feature-card">
+                    <span class="feature-icon">💬</span>
+                    <h3>Automatyczne FAQ</h3>
+                    <p>Błyskawiczne odpowiedzi na tematy związane ze szczepieniami, odrobaczaniem i podstawową profilaktyką.</p>
+                </div>
+                
+                <!-- Card 4 -->
+                <div class="feature-card">
+                    <span class="feature-icon">🚨</span>
+                    <h3>Sytuacje krytyczne</h3>
+                    <p>W przypadku wykrycia zagrożenia życia, bot natychmiast wyświetla numery alarmowe oraz instrukcję dojazdu.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security & Compliance Section -->
+    <section class="section-padding security-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Bezpieczeństwo i Pełna Zgodność</h2>
+                <p>Dbamy o standardy prawne i etyczne, gwarantując pełną transparentność działania systemów sztucznej inteligencji.</p>
+            </div>
+            
+            <div class="security-grid">
+                <!-- Security 1 -->
+                <div class="security-card">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <h3>RODO</h3>
+                    <p>Pełna ochrona danych osobowych pacjentów i ich właścicieli. Wszystkie informacje są szyfrowane.</p>
+                </div>
+                
+                <!-- Security 2 -->
+                <div class="security-card">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <h3>AI Act Compliance</h3>
+                    <p>Transparentność systemów sztucznej inteligencji. Użytkownik jest zawsze informowany o interakcji z botem.</p>
+                </div>
+                
+                <!-- Security 3 -->
+                <div class="security-card">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <h3>Wsparcie Weterynarza</h3>
+                    <p>Brak diagnozy medycznej. System dokonuje wyłącznie orientacyjnej segregacji i wskazuje ścieżkę postępowania.</p>
+                </div>
+            </div>
+            
+            <div class="security-disclaimer">
+                <p>⚠️ VET-BOT MAX jest asystentem AI i nie zastępuje profesjonalnego badania oraz porady lekarza weterynarii.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="section-padding testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Opinie naszych użytkowników</h2>
+                <p>Dowiedz się, jak VET-BOT MAX zmienia codzienność właścicieli zwierząt oraz zespołów medycznych.</p>
+            </div>
+            
+            <div class="testimonials-grid">
+                <!-- Testimonial 1 -->
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"Mój kot zaczął dziwnie kaszleć w niedzielę wieczorem. Dzięki VET-BOT dowiedziałam się, że to nie jest nagły stan, ale warto umówić wizytę na rano. Oszczędziło mi to nocy pełnej stresu."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">MK</div>
+                        <div class="author-info">
+                            <h4>Marta Kowalska</h4>
+                            <span>Właścicielka kota Mruczka</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"Genialna sprawa z automatyczną rezerwacją wizyt o każdej porze. Rezerwowałem termin dla mojego królika o 23:00 bez dzwonienia i czekania w kolejce telefonicznej."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">TN</div>
+                        <div class="author-info">
+                            <h4>Tomasz Nowak</h4>
+                            <span>Właściciel królika Baksia</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"Z perspektywy pracy na recepcji to olbrzymia ulga. Liczba telefonów o podstawowe sprawy spadła prawie o połowę, dzięki czemu możemy zająć się pacjentami na miejscu."</p>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">KW</div>
+                        <div class="author-info">
+                            <h4>Katarzyna Wiśniewska</h4>
+                            <span>Koordynatorka Recepcji w Klinice</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section-padding cta-section" id="contact">
+        <div class="container">
+            <div class="cta-wrapper">
+                <h2>Zamów darmowe demo</h2>
+                <form id="contactForm" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label for="name">Imię / Nazwa kliniki</label>
+                        <input type="text" id="name" class="form-control" placeholder="Wpisz swoje imię lub nazwę placówki" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Adres E-mail</label>
+                        <input type="email" id="email" class="form-control" placeholder="np. kontakt@klinika.pl" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Wiadomość</label>
+                        <textarea id="message" class="form-control" placeholder="Napisz nam o swoich potrzebach lub zadaj pytanie..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary form-submit-btn">Zamów prezentację systemu</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4 style="color: white; font-weight: 700;">VET-BOT MAX 🐾</h4>
+                    <p style="color: #94A3B8; font-size: 0.85rem; margin-top: 10px;">Nowoczesne wsparcie komunikacyjne dla innowacyjnych placówek medycyny weterynaryjnej.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Kontakt</h4>
+                    <ul class="footer-links">
+                        <li>📧 kontakt@vetbotmax.pl</li>
+                        <li>📞 +48 22 123 45 67</li>
+                        <li>📍 ul. Weterynaryjna 42, Warszawa</li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Prawo</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Polityka prywatności</a></li>
+                        <li><a href="#">Regulamin usługi</a></li>
+                        <li><a href="#">Deklaracja transparentności AI</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div>&copy; 2026 VET-BOT MAX. Wszelkie prawa zastrzeżone.</div>
+                <div class="powered-by">Powered by AI 🐾</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie & AI Regulation Banner -->
+    <div class="cookie-banner" id="cookieBanner">
+        <div class="cookie-content">
+            <p>Ta strona korzysta z plików cookie w celu zapewnienia najwyższej jakości usług oraz analizy ruchu.</p>
+            <p class="ai-notice">🤖 <strong>Informacja AI Act:</strong> To narzędzie wykorzystuje sztuczną inteligencję do wsparcia komunikacji z użytkownikiem oraz wstępnej analizy krytyczności zgłoszeń.</p>
+        </div>
+        <div class="cookie-actions">
+            <button class="cookie-btn" onclick="acceptCookies()">Rozumiem i akceptuję</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Interactions and Simulation logic -->
+    <script>
+        // Check for cookie acceptance
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('cookiesAccepted') === 'true') {
+                document.getElementById('cookieBanner').style.display = 'none';
+            }
+            // Autostart simulation
+            startChatSimulation();
+        });
+
+        function acceptCookies() {
+            localStorage.setItem('cookiesAccepted', 'true');
+            document.getElementById('cookieBanner').style.fadeOut = "300ms";
+            setTimeout(() => {
+                document.getElementById('cookieBanner').style.display = 'none';
+            }, 300);
+        }
+
+        function triggerDemo() {
+            const target = document.getElementById('demo-target');
+            target.scrollIntoView({ behavior: 'smooth' });
+            startChatSimulation();
+        }
+
+        // Animated Simulation Data
+        const dialogue = [
+            { type: 'bot', text: 'Cześć! Jestem Twoim wirtualnym asystentem weterynaryjnym. Opisz krótko, co dolega Twojemu pupilowi? 🐶🐱' },
+            { type: 'user', text: 'Dzień dobry, mój pies połknął przed chwilą kawałek małej plastikowej zabawki i teraz mocno kaszle.' },
+            { type: 'bot', text: 'Rozumiem sytuację. Kaszel po połknięciu przedmiotu może oznaczać blokadę dróg oddechowych. Czy zauważasz sinienie języka lub widoczne problemy ze złapaniem tchu?' },
+            { type: 'user', text: 'Tak, oddycha bardzo ciężko i głośno charczy!' },
+            { type: 'bot', text: '🚨 <strong>Klasyfikacja statusu:</strong> <span class="triage-badge pilne">PILNE</span><br><br><strong>Natychmiast udaj się do kliniki!</strong> To stan bezpośredniego zagrożenia życia. Powiadomiłem już lekarza dyżurnego o Twoim przyjeździe. Jedź bezpiecznie.' }
+        ];
+
+        let currentTimeout = null;
+
+        function startChatSimulation() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = ''; // Clear container
+            
+            // Clear any active running timeouts if user restarts manually
+            if(currentTimeout) {
+                clearTimeout(currentTimeout);
+            }
+
+            let index = 0;
+            
+            function renderNextMessage() {
+                if (index < dialogue.length) {
+                    const msgData = dialogue[index];
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `chat-msg ${msgData.type}`;
+                    msgDiv.innerHTML = msgData.text;
+                    container.appendChild(msgDiv);
+                    
+                    // Trigger reflow to apply the CSS animation
+                    msgDiv.getBoundingClientRect();
+                    msgDiv.classList.add('msg-visible');
+                    
+                    // Auto scroll chat body
+                    container.scrollTop = container.scrollHeight;
+                    
+                    index++;
+                    // Delay based on text length to make it feel organic
+                    const delay = msgData.text.length * 20 + 800;
+                    currentTimeout = setTimeout(renderNextMessage, delay);
+                }
+            }
+            
+            renderNextMessage();
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            alert('Dziękujemy za przesłanie zgłoszenia! Nasz zespół skontaktuje się z Państwem w ciągu 24 godzin w celu prezentacji systemu VET-BOT MAX.');
+            document.getElementById('contactForm').reset();
+        }
+    </script>
+</body>
+</html>
